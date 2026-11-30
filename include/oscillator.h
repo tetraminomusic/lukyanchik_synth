@@ -16,14 +16,22 @@
 #define BASE_ROOT_FREQ 110.0f    /**< Базовая частота для расчёта таблиц. */
 
 /**
+ * @brief Набор волновых таблиц одного экземпляра синтезатора.
+ */
+typedef struct {
+    float data[NUM_WAVEFORMS][SAMPLE_BUFFER_SIZE]; /**< Таблицы форм волн. */
+} OscillatorTables;
+
+/**
  * @brief Инициализирует волновые таблицы для заданной частоты дискретизации.
  *
- * Заполняет статический внутренний буфер sample_buffers четырьмя
- * предрассчитанными формами волн: Sine, Triangle, Sawtooth, Square.
+ * Заполняет таблицы экземпляра четырьмя предрассчитанными
+ * формами волн: Sine, Triangle, Sawtooth, Square.
  *
+ * @param tables      Таблицы экземпляра синтезатора.
  * @param sample_rate Частота дискретизации, сообщённая хостом.
  */
-void oscillator_init_buffers(double sample_rate);
+void oscillator_init_buffers(OscillatorTables *tables, double sample_rate);
 
 /**
  * @brief Считывает значение из морфированной волновой таблицы.
@@ -31,11 +39,12 @@ void oscillator_init_buffers(double sample_rate);
  * Выполняет линейную интерполяцию по позиции в таблице и по коэффициенту
  * морфинга
  *
+ * @param tables Таблицы экземпляра синтезатора.
  * @param pos   Дробная позиция считывания в таблице.
  * @param morph Коэффициент морфинга:
  * 
  * @return Значение волны в данной точке.
  */
-float oscillator_read_morphed(float pos, float morph);
+float oscillator_read_morphed(const OscillatorTables *tables, float pos, float morph);
 
 #endif

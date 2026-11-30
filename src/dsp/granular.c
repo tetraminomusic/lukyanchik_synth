@@ -60,7 +60,7 @@ void granular_init(GranularEngine *engine, double sample_rate) {
 
     fx_state_init(&engine->fx_state);
     init_hann_lut(engine);
-    oscillator_init_buffers(sample_rate);
+    oscillator_init_buffers(&engine->osc_tables, sample_rate);
 
     for (int i = 0; i < MAX_GRAINS; ++i) {
         engine->grains[i].active = false;
@@ -253,7 +253,7 @@ bool granular_render_block(GranularEngine *engine, float *out_l, float *out_r, u
                     if (engine->osc_gain[o] > 0.001f) {
                         float cur_pos = grain->pos[o] + grain->speed[o] * (float)k;
                         while (cur_pos >= (float)SAMPLE_BUFFER_SIZE) cur_pos -= (float)SAMPLE_BUFFER_SIZE;
-                        audio_val += oscillator_read_morphed(cur_pos, engine->osc_morph[o]) * engine->osc_gain[o];
+                        audio_val += oscillator_read_morphed(&engine->osc_tables, cur_pos, engine->osc_morph[o]) * engine->osc_gain[o];
                     }
                 }
                 block_audio[k] = audio_val;

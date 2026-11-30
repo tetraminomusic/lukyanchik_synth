@@ -68,6 +68,7 @@ typedef struct {
     FxState fx_state;                 /**< Состояние эффектов. */
 
     float hann_lut[HANN_LUT_SIZE];    /**< Таблица значений окна Хэнна. */
+    OscillatorTables osc_tables;      /**< Волновые таблицы осцилляторов экземпляра. */
     Grain grains[MAX_GRAINS];         /**< Статический пул зёрен. */
     Voice voices[MAX_VOICES];         /**< Пул полифонических голосов. */
 } GranularEngine;
