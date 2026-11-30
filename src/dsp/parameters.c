@@ -150,19 +150,60 @@ void params_init_defaults(GranularSynth *synth) {
     }
 }
 
+#define STATE_MAGIC 0x4E594B4Cu
+#define STATE_VERSION 2u
+#define STATE_HEADER_SIZE (2 * sizeof(uint32_t))
+#define STATE_NAME_SIZE sizeof(((GuiState *)0)->current_preset_name)
+#define STATE_VALUES_SIZE (sizeof(double) * PARAM_COUNT)
+#define STATE_FULL_SIZE (STATE_HEADER_SIZE + STATE_VALUES_SIZE + STATE_NAME_SIZE)
+
 bool params_state_save(const GranularSynth *synth, const clap_ostream_t *stream) {
     if (!synth || !stream) return false;
-    int64_t written = stream->write(stream, synth->values, sizeof(synth->values));
-    return written == sizeof(synth->values);
+
+    uint8_t buf[STATE_FULL_SIZE];
+    uint32_t magic = STATE_MAGIC;
+    uint32_t version = STATE_VERSION;
+    memcpy(buf, &magic, sizeof(magic));
+    memcpy(buf + sizeof(magic), &version, sizeof(version));
+    memcpy(buf + STATE_HEADER_SIZE, synth->values, STATE_VALUES_SIZE);
+    memcpy(buf + STATE_HEADER_SIZE + STATE_VALUES_SIZE, synth->gui.current_preset_name, STATE_NAME_SIZE);
+
+    size_t total = 0;
+    while (total < sizeof(buf)) {
+        int64_t written = stream->write(stream, buf + total, sizeof(buf) - total);
+        if (written <= 0) return false;
+        total += (size_t)written;
+    }
+    return true;
 }
 
 bool params_state_load(GranularSynth *synth, const clap_istream_t *stream) {
     if (!synth || !stream) return false;
-    double loaded[PARAM_COUNT];
-    int64_t read = stream->read(stream, loaded, sizeof(loaded));
-    if (read == sizeof(loaded)) {
-        for (int i = 0; i < PARAM_COUNT; ++i) params_apply_value(synth, i, loaded[i]);
-        return true;
+
+    uint8_t buf[STATE_FULL_SIZE + 64];
+    size_t total = 0;
+    while (total < sizeof(buf)) {
+        int64_t n = stream->read(stream, buf + total, sizeof(buf) - total);
+        if (n <= 0) break;
+        total += (size_t)n;
     }
-    return false;
+
+    double loaded[PARAM_COUNT];
+    if (total == STATE_VALUES_SIZE) {
+        memcpy(loaded, buf, STATE_VALUES_SIZE);
+    } else if (total >= STATE_HEADER_SIZE + STATE_VALUES_SIZE) {
+        uint32_t magic;
+        memcpy(&magic, buf, sizeof(magic));
+        if (magic != STATE_MAGIC) return false;
+        memcpy(loaded, buf + STATE_HEADER_SIZE, STATE_VALUES_SIZE);
+        if (total >= STATE_FULL_SIZE) {
+            memcpy(synth->gui.current_preset_name, buf + STATE_HEADER_SIZE + STATE_VALUES_SIZE, STATE_NAME_SIZE);
+            synth->gui.current_preset_name[STATE_NAME_SIZE - 1] = '\0';
+        }
+    } else {
+        return false;
+    }
+
+    for (int i = 0; i < PARAM_COUNT; ++i) params_apply_value(synth, i, loaded[i]);
+    return true;
 }

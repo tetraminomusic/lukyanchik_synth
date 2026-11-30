@@ -83,7 +83,9 @@ void gui_init(GuiState *gui) {
     gui->current_tab = TAB_OSC;
     gui->current_lang = LANG_MEME_RU;
     gui->active_param_id = -1;
-    strncpy(gui->current_preset_name, "Init Patch", sizeof(gui->current_preset_name));
+    if (gui->current_preset_name[0] == '\0') {
+        strncpy(gui->current_preset_name, "Init Patch", sizeof(gui->current_preset_name) - 1);
+    }
 
     int img_w = 0, img_h = 0, channels = 0;
     unsigned char *data = stbi_load_from_memory(photo_png, photo_png_len, &img_w, &img_h, &channels, 4);
