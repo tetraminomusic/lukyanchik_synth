@@ -48,10 +48,9 @@ void simd_adsr_process_block(float *values, const uint32_t *states, float attack
     }
 }
 
-static float ic1eq_l = 0.0f, ic2eq_l = 0.0f;
-static float ic1eq_r = 0.0f, ic2eq_r = 0.0f;
-
-void simd_svf_process_stereo(float *samples_l, float *samples_r, uint32_t count, float cutoff_hz, float resonance, float sample_rate) {
+void simd_svf_process_stereo(float *samples_l, float *samples_r, uint32_t count, float cutoff_hz, float resonance, float sample_rate, float *state) {
+    float ic1eq_l = state[0], ic2eq_l = state[1];
+    float ic1eq_r = state[2], ic2eq_r = state[3];
     float sr = (sample_rate > 0.0f) ? sample_rate : 44100.0f;
     float g = tanf((float)PI * cutoff_hz / sr);
     float k = 1.0f / resonance;
@@ -76,4 +75,7 @@ void simd_svf_process_stereo(float *samples_l, float *samples_r, uint32_t count,
         ic2eq_r = 2.0f * v2_r - ic2eq_r;
         samples_r[i] = v2_r;
     }
+
+    state[0] = ic1eq_l; state[1] = ic2eq_l;
+    state[2] = ic1eq_r; state[3] = ic2eq_r;
 }

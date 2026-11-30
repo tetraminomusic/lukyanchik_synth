@@ -15,8 +15,7 @@ void fx_state_init(FxState *state) {
     state->held_sample_l = 0.0f;
     state->held_sample_r = 0.0f;
     
-    state->ic1eq_l = 0.0f; state->ic2eq_l = 0.0f;
-    state->ic1eq_r = 0.0f; state->ic2eq_r = 0.0f;
+    for (int i = 0; i < 4; ++i) state->svf_state[i] = 0.0f;
     
     state->phaser_lfo_phase = 0.0f;
     for (int i = 0; i < 4; ++i) {
@@ -78,7 +77,7 @@ void fx_process(FxState *state, const FxParams *params, float *out_l, float *out
         raw_r = roundf(raw_r * levels) / levels;
     }
 
-    simd_svf_process_stereo(&raw_l, &raw_r, 1, params->cutoff_hz, params->resonance, sample_rate);
+    simd_svf_process_stereo(&raw_l, &raw_r, 1, params->cutoff_hz, params->resonance, sample_rate, state->svf_state);
     float filtered_l = raw_l;
     float filtered_r = raw_r;
 

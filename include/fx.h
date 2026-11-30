@@ -42,8 +42,7 @@ typedef struct {
     float held_sample_l;                        /**< Задержанный сэмпл L.*/
     float held_sample_r;                        /**< Задержанный сэмпл R.*/
 
-    float ic1eq_l, ic2eq_l;                     /**< Интеграторы SVF для левого канала. */
-    float ic1eq_r, ic2eq_r;                     /**< Интеграторы SVF для правого канала. */
+    float svf_state[4];                         /**< Интеграторы SVF: ic1 L, ic2 L, ic1 R, ic2 R. */
 
     float phaser_x_l[PHASER_STAGES];            /**< Входы APF-ступеней L. */
     float phaser_y_l[PHASER_STAGES];            /**< Выходы APF-ступеней L. */

@@ -78,7 +78,8 @@ void simd_adsr_process_block(float *values, const uint32_t *states, float attack
  * @param cutoff_hz Частота среза в Герцах.
  * @param resonance Резонанс (Q-фактор).
  * @param sample_rate Частота дискретизации.
+ * @param state     Интеграторы фильтра экземпляра (4 значения: ic1 L, ic2 L, ic1 R, ic2 R).
  */
-void simd_svf_process_stereo(float *samples_l, float *samples_r, uint32_t count, float cutoff_hz, float resonance, float sample_rate);
+void simd_svf_process_stereo(float *samples_l, float *samples_r, uint32_t count, float cutoff_hz, float resonance, float sample_rate, float *state);
 
 #endif
