@@ -26,25 +26,45 @@ jobs:
       - name: Run Golden Tests (x86-64 AVX2 Verification)
         run: ctest --test-dir build -C Release --output-on-failure
 
-      - name: Clone and Build clap-wrapper
-        run: |
-          git clone --recursive https://github.com/free-audio/clap-wrapper.git
-          cd clap-wrapper
-          cmake -B build -DCLAP_WRAPPER_DOWNLOAD_DEPENDENCIES=TRUE
-          cmake --build build --config Release
-          cd ..
+      # Pin the wrapper and SDK so upstream changes do not silently alter releases.
+      - name: Checkout clap-wrapper
+        uses: actions/checkout@v4
+        with:
+          repository: free-audio/clap-wrapper
+          ref: c3a2531a5e66572b4246fc64271e2103d0de37bb
+          path: clap-wrapper
+
+      - name: Checkout VST3 SDK
+        uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3sdk
+          ref: 9fad9770f2ae8542ab1a548a68c1ad1ac690abe0 # v3.8.0_build_66
+          path: vst3sdk
+
+      - name: Fetch required VST3 SDK modules
+        shell: bash
+        run: git -C vst3sdk submodule update --init --depth 1 base cmake pluginterfaces public.sdk
+
+      - name: Configure VST3 wrapper without CPM downloads
+        run: >-
+          cmake -S clap-wrapper -B clap-wrapper/build -A x64
+          -DCLAP_WRAPPER_DOWNLOAD_DEPENDENCIES=OFF
+          "-DCLAP_SDK_ROOT=${{ github.workspace }}/build/_deps/clap-src"
+          "-DVST3_SDK_ROOT=${{ github.workspace }}/vst3sdk"
+          "-DCLAP_WRAPPER_OUTPUT_NAME=Lukyan Synth"
+          -DCLAP_WRAPPER_BUILD_AAX=OFF
+          -DCLAP_WRAPPER_COPY_AFTER_BUILD=OFF
+
+      - name: Build VST3 wrapper
+        run: cmake --build clap-wrapper/build --config Release --target Lukyan_Synth_as_vst3
 
       - name: Package VST3 Plugin
         shell: bash
         run: |
-          WRAPPER_FILE=$(find clap-wrapper/build -type f \( -name "clapasvst3.vst3" -o -name "clapasvst3.dll" -o -name "clapasvst3" \) | head -n 1)
-          echo "Found wrapper binary at: $WRAPPER_FILE"
-          
-          mkdir -p "build/Release/Lukyan Synth.vst3/Contents/x86_64-win"
-          mkdir -p "build/Release/Lukyan Synth.vst3/Contents/Resources"
-          
-          cp "$WRAPPER_FILE" "build/Release/Lukyan Synth.vst3/Contents/x86_64-win/Lukyan Synth.vst3"
-          cp "build/Release/Lukyan Synth.clap" "build/Release/Lukyan Synth.vst3/Contents/Resources/"
+          set -euo pipefail
+          test -s "build/Release/Lukyan Synth.clap"
+          test -s "clap-wrapper/build/Release/Lukyan Synth.vst3"
+          cp "clap-wrapper/build/Release/Lukyan Synth.vst3" "build/Release/Lukyan Synth.vst3"
 
       - name: Zip Windows Plugins
         shell: bash
