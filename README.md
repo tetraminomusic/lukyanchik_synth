@@ -5,7 +5,7 @@
 ![CLAP](https://img.shields.io/badge/CLAP-1.2.10-green.svg)
 ![VST3](https://img.shields.io/badge/VST3-compatible-blueviolet.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
-[![API Docs](https://img.shields.io/badge/API%20Docs-online-brightgreen)](https://tetraminomusic.github.io/lukyan_synth/)
+[![API Docs](https://img.shields.io/badge/API%20Docs-online-brightgreen)](https://tetraminomusic.github.io/lukyanchik_synth/)
 [![Documentation](https://img.shields.io/badge/docs-doxygen-blue)](docs/doxygen/html/index.html)
 
 
@@ -172,7 +172,7 @@ cmake --build . --config Release
 ## API-документация
 
 Полная документация API доступна по
-<a href="https://tetraminomusic.github.io/lukyan_synth/" target="_blank">следующей ссылке</a>.
+<a href="https://tetraminomusic.github.io/lukyanchik_synth/" target="_blank">следующей ссылке</a>.
 
 Документация обновляется автоматически при каждом пуше в `main` через GitHub Actions.
 
